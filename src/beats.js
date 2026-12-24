@@ -558,7 +558,7 @@
     return music.actx.createPeriodicWave(new Float32Array(n + 1), im);
   }
   // The valley: sound runs out to eight slopes and back, each trip takes a little off the top, and every slope hears the others.
-  // A recorded space this long (a convolver, like the room above) would cost a phone about ten times as much.
+  // A recorded space this long (a convolver, like the room above) takes Chrome about three times the work.
   function valley(secs, dark) {
     var ac = music.actx, into = level(1), all = level(-0.25), left = side(-0.85), right = side(0.85), out = level(0.3), x = into;
     function trip(s) { var d = ac.createDelay(1); d.delayTime.value = s; return d; }

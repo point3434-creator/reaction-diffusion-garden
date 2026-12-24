@@ -232,6 +232,51 @@ test('the talking bass draws tunnels, spirals, cobwebs and honeycombs, behind th
   assert.deepEqual(result.heart, result.meant, 'the heart of the flower is on top');
 });
 
+test('however fast the bass wobbles or the drum rolls, the picture swings and flares at most three times a second', async t => {
+  const page = await open(t);
+  const result = await page.evaluate(pieces => {
+    performance.now = () => clock.currentTime * 1000;
+    const most = times => Math.max(0, ...times.map(t => times.filter(u => u >= t && u < t + 1).length));
+    return pieces.map(piece => {
+      const cues = whole(piece), end = cues[cues.length - 1].t + 1; ripe(piece, cues);
+      const flares = [], turns = [], music = inside('music'), vision = inside('vision');
+      let kick = music.lastKick = -1000, way = 0, peak = vision.open;
+      while (clock.currentTime < end) {
+        until(clock.currentTime + 1 / 30);
+        if (music.lastKick !== kick) flares.push((kick = music.lastKick) / 1000);
+        const open = vision.open;   // the size of the vision: count each time it has turned back by a quarter of its swing
+        if (way >= 0 && open < peak - 0.25 || way <= 0 && open > peak + 0.25) { way = Math.sign(open - peak); peak = open; turns.push(clock.currentTime); }
+        else if (way * (open - peak) > 0) peak = open;
+      }
+      return { piece, flares: [flares.length, most(flares)], turns: [turns.length, most(turns)] };
+    });
+  }, PIECES);
+  t.diagnostic(JSON.stringify(result));
+  for (const { piece, flares, turns } of result) {
+    assert.ok(flares[0] > 20 && flares[1] <= 3, piece + ': its drum flares the dish, three times a second at most');
+    assert.ok((piece === 'Foxglove Horizon' ? turns[0] === 0 : turns[0] > 20) && turns[1] <= 6, piece + ': its bass opens and shuts, three times a second at most');
+  }
+});
+
+test('the wind is a breeze, and carries the dish as far on a slow screen as on a fast one', async t => {
+  const page = await open(t);
+  const blown = await page.evaluate(() => {
+    performance.now = () => clock.currentTime * 1000;
+    return [30, 60, 120].map(fps => {
+      ripe('Cosmos Meadow', [{ part: 'gust', t: 1, at: 0, midi: 0, secs: 2, loud: 1, way: 1 }]);
+      const flow = inside('flow = createFlow(sim.w, sim.h)'); let far = 0, top = 0;
+      flow.push = (x, y, dx) => { far += dx / 5; top = Math.max(top, dx * fps); };   // it is pushed in five places at once
+      until(4, fps);
+      return { far, top };
+    });
+  });
+  t.diagnostic(JSON.stringify(blown));
+  for (const { far, top } of blown) {
+    assert.ok(Math.abs(far / blown[1].far - 1) < 0.02, 'the same distance at any frame rate');
+    assert.ok(far > 30 && top < 50, 'far enough to see, and no faster than about four stripes a second');
+  }
+});
+
 test('a whole round leaves every dish healthy: no scars in the heart, no new walls', async t => {
   const page = await open(t);
   for (const chem of ['garden', 'current', 'heart', 'quantum', 'mould', 'cgl']) {
