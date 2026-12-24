@@ -39,13 +39,14 @@ test('Rhodes tremolo fades with the note envelope before its oscillator stops', 
   } finally { await page.close(); }
 });
 
-test('all six beats render finite, audible, dynamic audio with headroom', async () => {
+test('all nine beats render finite, audible, dynamic audio with headroom', async () => {
   const page = await openSynth(browser, source);
   try {
     const count = await page.evaluate(() => BEATS.length);
-    assert.equal(count, 6);
+    assert.equal(count, 9);
     for (let i = 0; i < count; i++) {
-      const { name, metrics } = await renderBeat(page, i, 4);
+      // Four bars of a groove, but the whole round of an outdoor piece, which keeps changing.
+      const { name, metrics } = await renderBeat(page, i, await page.evaluate(i => BEATS[i].air ? BEATS[i].bars : 4, i));
       assert.equal(metrics.nonFinite, 0, `${name}: nonfinite samples`);
       assert.equal(metrics.clippedSamples, 0, `${name}: clipped samples`);
       assert.ok(Math.abs(metrics.dc) < 0.001, `${name}: excessive DC offset ${metrics.dc.toFixed(5)}`);

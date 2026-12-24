@@ -2,7 +2,7 @@
 
 Reaction–diffusion, oscillating waves, fluid motion and a slime mould in one dish, painted with a finger, lit by seventeen materials, and driven by sound.
 
-It started as a toy for Turing patterns: two chemicals, two rules, every pattern on a leopard. It grew a heart, a Schrödinger equation, a slime mould, a studio's worth of surface materials, six original beats, a phone build, and a glass panel to hold it all. Everything runs on the device, in one HTML file, with no servers, no accounts, and nothing sent anywhere.
+It started as a toy for Turing patterns: two chemicals, two rules, every pattern on a leopard. It grew a heart, a Schrödinger equation, a slime mould, a studio's worth of surface materials, nine original beats, a phone build, and a glass panel to hold it all. Everything runs on the device, in one HTML file, with no servers, no accounts, and nothing sent anywhere.
 
 ## What's in the dish
 
@@ -26,7 +26,9 @@ It started as a toy for Turing patterns: two chemicals, two rules, every pattern
 
 **Sound.** A song file, the microphone, or a shared screen's audio (on a computer, which is how you listen to Spotify) drives the dish: kicks plant seeds, pace the heart or throw particles, pulse the surface and turn the colours; snares clear a patch in the garden; loudness sets the pace; the brightness of the sound picks the colour of new seeds. Six original beats form a hypnotic garden set, synthesized note by note as they play: **Dewdrop Swing** (88 BPM), **Sunlit Fern** (93 BPM), **Bramble Breaks** (90 BPM), **Moonlit Moss** (86 BPM), **Marigold Brass** (95 BPM), and **Neon Canopy** (126 BPM). Open chord voicings, defined bass, spacious melodies and crisp percussion give each loop its own character. Neon Canopy pairs a driving kick with smooth chords and a warm clarinet melody and answering trumpet-style horns in an eight-bar phrase for the neon pulses. Nothing is sampled.
 
-The Sound tab's **Garden jukebox** brings the five bundled recordings—**Liquid Bloom**, **Mycelium Dream · Violin**, **Prism Orchard**, **Neon Thistle**, and **Velvet Circuit**—and the six live synthesized beats into one expandable library. Choose a track and press Play. Previous, Next, Shuffle, Restart and one volume control work across both kinds of audio. Songs advance when they finish; live beats advance after two minutes of playback, excluding paused time. Repeat keeps the current selection playing. Recordings can be scrubbed with the position slider; live beats pause and resume their sequence. Selecting another track while playing continues playback with that selection.
+**Outdoors.** Three more live beats are played in a wide valley instead of a room, with wind, birds, crickets and frogs, and each is a sixteen-bar round. **Foxglove Horizon** (80 BPM) is French horn calls over a slow groove, **Velvet Undergrowth** (92 BPM) is two bass lines, one that slides and says vowels and one that sings, melting into an endless slide, and **Cosmos Meadow** (112 BPM) puts two horns over a rolling bass. The dish does not listen to these: every note leaves a cue, and the dish draws it when it is heard. A horn note opens a flower with as many petals as its step in the overtone series of F, at a sunflower seed's spacing from the last one, in the colour Scriabin gave the note. The talking bass draws Klüver's four form constants, the tunnels, spirals, cobwebs and honeycombs of visual hallucinations, as waves across (log radius, angle), opening and closing with the bass's mouth. The singing bass grows a vine with a leaf on every note, and the deep bass, the wind and the endless slide turn the water. A variant of [Turing's mechanism](https://pmc.ncbi.nlm.nih.gov/articles/PMC3258647) in the visual cortex is the best-known account of the form constants, which is why they belong in this dish. In the heart, the quantum dish and the mould the same notes come out as rings of waves, thrown packets and food. **Set the scene** in the jukebox puts on the preset, size, material and light that suit each piece, and gives your own look back afterwards.
+
+The Sound tab's **Garden jukebox** brings the five bundled recordings—**Liquid Bloom**, **Mycelium Dream · Violin**, **Prism Orchard**, **Neon Thistle**, and **Velvet Circuit**—and the nine live synthesized beats into one expandable library. Choose a track and press Play. Previous, Next, Shuffle, Restart and one volume control work across both kinds of audio. Songs advance when they finish; live beats advance after two minutes of playback, excluding paused time, and an outdoor one plays on to the end of its round (2:23 at most). Repeat keeps the current selection playing. Recordings can be scrubbed with the position slider; live beats pause and resume their sequence. Selecting another track while playing continues playback with that selection.
 
 Browse the numbered song reel by dragging, swiping, or scrolling, and use **Find a song** to filter by title or filename. Browsing leaves playback alone until you click a row or activate it with Enter/Space. Use **Play/Pause** directly above the reel, or double-click a song to select it and start playing immediately. Arrow keys and Home/End move keyboard focus through the visible results. **Add songs** accepts multiple local audio files and adds them to the playlist beyond the built-in tracks. Imported audio is saved in this browser using IndexedDB and restored without autoplay on your next visit to the same address (including the same port for a local server). Browser storage limits apply; if saving fails, the UI reports that the import is available only for the current session. Clearing this site's browser data also clears its saved songs. Adding the same filename, ignoring letter case, replaces that recording; matching a bundled filename overrides that soundtrack entry. Select an added song and use **Remove song** to delete it from the library and browser storage. The built-in entries remain available.
 
@@ -45,7 +47,8 @@ src/                the pieces worth editing on their own, spliced into the page
   quantum.js          the Schrödinger model
   mould.js            the slime-mould model
   stir.js             the flow that stirs the garden
-  beats.js            the synth engine and the six beats
+  beats.js            the synth engine and the nine beats
+  blooms.js           what the notes of the outdoor beats draw on the dish
   song-library.js     browser storage for imported audio
   garden-update.js    Current integration and the expandable jukebox
   style.css           the stylesheet
@@ -88,7 +91,7 @@ npm install
 node tools/calibrate-heart.js      wave speed and width, spiral period, whether a shock quiets fibrillation
 node tools/calibrate-quantum.js    packet speed and norm, double-slit fringes, tunnelling, the trap's orbit, rewinding
 node tools/calibrate-mould.js      trail laid, dish covered, pieces of network, food reached; draws each preset to tools/out
-node tools/render-beats.js         renders eight-bar WAV previews and a level/balance report to tools/out/
+node tools/render-beats.js         renders WAV previews (eight bars, or a whole outdoor round) and a level/balance report to tools/out/
 node tools/screenshot.js quantum "Double slit" Contour dark
 ```
 

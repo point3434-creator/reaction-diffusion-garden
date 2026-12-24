@@ -8,7 +8,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const root = path.resolve(__dirname, '../web');
 const recordings = ['Liquid_Bloom.mp3', 'Mycelium_Dream_Violin.mp3', 'Prism_Orchard.mp3', 'Neon_Thistle.mp3', 'Velvet_Circuit.mp3'];
-const builtInCount = recordings.length + 6;
+const builtInCount = recordings.length + 9;
 let browser, server;
 
 function recording(name = 'custom.wav', seconds = 12) {
@@ -113,7 +113,7 @@ async function readable(page, url) {
   }, url);
 }
 
-test('the song reel confines eleven tracks to a vertically scrollable list of about five rows', async t => {
+test('the song reel confines fourteen tracks to a vertically scrollable list of about five rows', async t => {
   const page = await open(t);
   const geometry = await page.locator('#gardenScoreLibrary').evaluate(element => {
     const buttons = [...element.querySelectorAll('button')];
@@ -250,7 +250,7 @@ test('native keyboard activation selects a track outside the initial five visibl
   const last = page.locator('#gardenScoreLibrary button').nth(builtInCount - 1);
   await last.focus();
   await page.keyboard.press('Space');
-  await title(page, 'Neon Canopy');
+  await title(page, 'Cosmos Meadow');
   assert.equal(await last.getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('#gardenScorePlay').textContent(), 'Play');
   const visible = await last.evaluate(button => {
@@ -270,7 +270,7 @@ test('native keyboard activation selects a track outside the initial five visibl
   }
 });
 
-test('a forty-one-track mobile library stays bounded with its last song reachable and searchable', async t => {
+test('a forty-four-track mobile library stays bounded with its last song reachable and searchable', async t => {
   const page = await open(t, false, { width: 390, height: 844 });
   const files = Array.from({ length: 30 }, (_, index) => recording('added-' + String(index + 1).padStart(2, '0') + '.wav', 1));
   const totalTracks = builtInCount + files.length;
@@ -300,7 +300,7 @@ test('a forty-one-track mobile library stays bounded with its last song reachabl
   await page.locator('#gardenAudioLoad').scrollIntoViewIfNeeded();
   const screenshots = path.resolve(__dirname, '../test-results/song-reel');
   fs.mkdirSync(screenshots, { recursive: true });
-  await page.screenshot({ path: path.join(screenshots, 'mobile-forty-one-tracks.png') });
+  await page.screenshot({ path: path.join(screenshots, 'mobile-forty-four-tracks.png') });
 });
 
 test('search filters the reel and count without replacing the playing selection', async t => {
