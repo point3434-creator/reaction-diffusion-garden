@@ -60,6 +60,7 @@
   var host = document.createElement('div'); host.id = 'gardenScores'; host.className = 'group garden-scores';
   host.innerHTML = '<h3 class="eyebrow">Garden jukebox</h3><p class="note">Songs and live beats. One continuous playlist.</p>' +
     '<h2 id="gardenScoreTitle"></h2><p class="note" id="gardenScoreMeta"></p>' +
+    '<div id="gardenPiece" hidden><p class="note" id="gardenPieceArt"></p><div class="actions"><button type="button" class="act" id="gardenScene" aria-pressed="false">Set the scene</button></div></div>' +
     '<div class="actions jukebox-transport"><button type="button" class="act" id="gardenScorePrev" aria-label="Previous track">Previous</button><button type="button" class="act" id="gardenScorePlay" aria-pressed="false">Play</button><button type="button" class="act" id="gardenScoreNext" aria-label="Next track">Next</button></div>' +
     '<div class="actions"><button type="button" class="act" id="gardenScoreRestart">Restart</button><button type="button" class="act" id="gardenScoreShuffle" aria-pressed="false">Shuffle</button><label class="score-loop"><input type="checkbox" id="gardenScoreLoop"> Repeat</label></div>' +
     '<label class="score-range" id="gardenScorePosition">Position <input id="gardenScoreSeek" type="range" min="0" max="1000" value="0" aria-label="Track position"></label>' +
@@ -73,13 +74,16 @@
     '<div class="actions jukebox-manage"><button type="button" class="act" id="gardenAudioLoad" disabled>Add songs</button><button type="button" class="act" id="gardenSongRemove" hidden>Remove song</button></div>' +
     '<input id="gardenAudioFiles" type="file" accept="audio/*" multiple hidden disabled>' +
     '<p class="note" id="gardenLibraryStatus" role="status">Opening your saved library…</p>' +
-    '<p class="note jukebox-help">Live beats play for two minutes. Repeat keeps the current song or beat playing.</p>' +
+    '<p class="note jukebox-help">Live beats play for about two minutes. Repeat keeps the current song or beat playing.</p>' +
     '<p class="note">Added songs stay in this browser at this address. Adding the same filename replaces that song.</p>';
   var sound = document.querySelector('[data-pane="sound"]'); sound.insertBefore(host, sound.firstChild);
   $('beats').hidden = true;
   var selected = 0, activeSource = '', jukeboxSource = '', urls = new Map(), shuffle = false, upcoming = [], history = [];
-  var beatElapsed = 0, beatStarted = null, beatLength = 120000;
+  var beatElapsed = 0, beatStarted = null;
   function isBeat() { return tracks[selected].beat !== undefined; }
+  function piece() { return isBeat() ? BEATS[tracks[selected].beat] : {}; }
+  // two minutes; an outdoor piece plays on to the end of its round, and stops just short of starting the next
+  function beatLength() { var b = piece(), round = b.air ? b.bars * 240000 / b.bpm : 0; return round ? Math.ceil(120000 / round) * round - 250 : 120000; }
   function source() { return urls.get(tracks[selected].file) || 'audio/' + tracks[selected].file; }
   function ownsSelection() {
     return isBeat() ? beats.idx === tracks[selected].beat && (beats.on || beats.paused) :
@@ -102,7 +106,7 @@
     $('gardenScoreSeek').value = !isBeat() && ours && Number.isFinite(audio.duration) && audio.duration > 0 ? Math.round(audio.currentTime / audio.duration * 1000) : 0;
     // Keep ownership even when navigation leaves an older source in the media element.
     sound.classList.toggle('jukebox-media', !!jukeboxSource && audio.getAttribute('src') === jukeboxSource);
-    if (ours && isBeat()) $('gardenScoreStatus').textContent = (on ? 'Live beat · ' : 'Paused · ') + clock(elapsed() / 1000) + ' / 2:00';
+    if (ours && isBeat()) $('gardenScoreStatus').textContent = (on ? 'Live beat · ' : 'Paused · ') + clock(elapsed() / 1000) + ' / ' + clock(beatLength() / 1000);
     else if (ours && !audio.error && Number.isFinite(audio.duration)) $('gardenScoreStatus').textContent = clock(audio.currentTime) + ' / ' + clock(audio.duration);
   }
   // External song, microphone and Stop controls also update the shared transport.
@@ -113,15 +117,57 @@
     beatElapsed = 0; beatStarted = null;
     $('gardenScoreTitle').textContent = tracks[i].name; $('gardenScoreMeta').textContent = tracks[i].detail;
     $('gardenScoreStatus').textContent = 'Choose Play to listen.';
+    $('gardenPiece').hidden = !piece().scene; $('gardenPieceArt').textContent = piece().art || '';
     Array.from($('gardenScoreLibrary').children).forEach(function (b, j) { b.setAttribute('aria-pressed', String(i === j)); });
     $('gardenSongRemove').hidden = !tracks[i].local;
     refresh();
   }
+  // An outdoor piece comes with a scene: a preset, a size, a material and a light. With the switch on, each puts on its own as it
+  // starts, and your look comes back when something else does. What is remembered for your next visit stays yours throughout.
+  var DIALS = ['f', 'k', 'preset', 'setup', 'hb', 'hrec', 'qV0', 'qSigma', 'mso', 'mdecay', 'cb', 'cc', 'currentFlow', 'currentSpin', 'brushHue'];
+  var scenes = false, worn = null, ownLook = null;
+  function lookNow() {
+    var look = { chem: state.chem, size: state.size, light: state.light, palette: PALETTES[state.palette].name, material: MATERIALS[state.material].name, pace: heart.pace, bpm: heart.bpm };
+    DIALS.forEach(function (d) { look[d] = state[d]; });
+    return look;
+  }
+  function wear(look) {
+    var kept = {}, still = look.chem === 'garden' || look.chem === 'current';
+    try { ['chem', 'size', 'light', 'palette', 'material'].forEach(function (k) { kept['garden.' + k] = localStorage.getItem('garden.' + k); }); } catch (e) {}
+    if (state.size !== look.size) setSize(look.size);
+    if (state.chem !== look.chem) {
+      setChemistry(look.chem);
+      if (!still) $('presets').children[look.setup].click();
+    }
+    DIALS.forEach(function (d) { state[d] = look[d]; });
+    heart.pace = look.pace; heart.bpm = look.bpm;
+    setPalette(named(PALETTES, look.palette)); syncHues();
+    if (gl) { setMaterial(named(MATERIALS, look.material)); setLight(look.light); }
+    if (still) setParams(look.f, look.k, look.preset < 0 ? undefined : look.preset); else syncUI();
+    try { Object.keys(kept).forEach(function (k) { if (kept[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, kept[k]); }); } catch (e) {}
+  }
+  function dress() {
+    var scene = scenes && piece().scene || null;
+    if (scene === worn) return;   // on already, and whatever you have changed since is yours to keep
+    if (scene) {
+      var p = named(PRESETS, scene.preset);
+      ownLook = ownLook || lookNow();
+      wear(Object.assign({}, ownLook, { chem: 'garden', palette: 'Lineages', brushHue: null, preset: p, f: PRESETS[p].f, k: PRESETS[p].k, size: scene.size, material: scene.material, light: scene.light }));
+    } else { wear(ownLook); ownLook = null; }
+    worn = scene;
+  }
+  $('gardenScene').addEventListener('click', function () {
+    scenes = !scenes; this.setAttribute('aria-pressed', String(scenes)); dress();
+    try { localStorage.setItem('garden.scenes', scenes ? 'on' : 'off'); } catch (e) {}
+  });
+  try { scenes = localStorage.getItem('garden.scenes') === 'on'; } catch (e) {}
+  $('gardenScene').setAttribute('aria-pressed', String(scenes));
   function choose(i, autoplay) {
     stopMusic(); showSelection(i);
     if (autoplay) start();
   }
   function start() {
+    dress();
     if (isBeat()) {
       setBeatVolume(Number($('gardenScoreVolume').value));
       if (beats.paused && beats.idx === tracks[selected].beat) resumeBeat();
@@ -170,7 +216,7 @@
       b.setAttribute('aria-label', track.name); b.setAttribute('aria-pressed', String(i === selected));
       var number = document.createElement('span'); number.className = 'jukebox-number'; number.setAttribute('aria-hidden', 'true'); number.textContent = String(i + 1).padStart(2, '0');
       var title = document.createElement('span'); title.className = 'jukebox-track'; title.textContent = track.name;
-      var kind = document.createElement('small'); kind.textContent = track.local ? 'Your song' : track.file ? 'Garden soundtrack' : 'Live beat · 2 minutes'; title.appendChild(kind);
+      var kind = document.createElement('small'); kind.textContent = track.local ? 'Your song' : track.file ? 'Garden soundtrack' : 'Live beat · about 2 minutes'; title.appendChild(kind);
       b.append(number, title); b.title = track.name;
       b.addEventListener('click', function () { var on = playing(); history = []; upcoming = []; choose(i, on); }); library.appendChild(b);
       b.addEventListener('dblclick', function (event) { event.preventDefault(); if (!playing()) start(); });
@@ -289,8 +335,8 @@
   });
   var beatClock = setInterval(function () {
     if (!isBeat() || !playing()) return;
-    if (elapsed() >= beatLength) {
-      if ($('gardenScoreLoop').checked) { beatElapsed = elapsed() % beatLength; beatStarted = performance.now(); }
+    if (elapsed() >= beatLength()) {
+      if ($('gardenScoreLoop').checked) { beatElapsed = elapsed() % beatLength(); beatStarted = performance.now(); }
       else { advance(true); return; }
     }
     refresh();

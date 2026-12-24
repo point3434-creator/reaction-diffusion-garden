@@ -8,7 +8,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const root = path.resolve(__dirname, '../web');
 const recordings = ['Liquid_Bloom.mp3', 'Mycelium_Dream_Violin.mp3', 'Prism_Orchard.mp3', 'Neon_Thistle.mp3', 'Velvet_Circuit.mp3'];
-const titles = ['Liquid Bloom', 'Mycelium Dream · Violin', 'Prism Orchard', 'Neon Thistle', 'Velvet Circuit', 'Dewdrop Swing', 'Sunlit Fern', 'Bramble Breaks', 'Moonlit Moss', 'Marigold Brass', 'Neon Canopy'];
+const titles = ['Liquid Bloom', 'Mycelium Dream · Violin', 'Prism Orchard', 'Neon Thistle', 'Velvet Circuit', 'Dewdrop Swing', 'Sunlit Fern', 'Bramble Breaks', 'Moonlit Moss', 'Marigold Brass', 'Neon Canopy', 'Foxglove Horizon', 'Velvet Undergrowth', 'Cosmos Meadow'];
 const builtInCount = titles.length;
 let browser, server;
 
@@ -115,7 +115,7 @@ async function signal(page, audible) {
   }, audible, { timeout: 5000 });
 }
 
-test('one visible library offers five recordings followed by six live beats', async t => {
+test('one visible library offers five recordings followed by nine live beats', async t => {
   const page = await open(t);
   const tracks = page.locator('#gardenScoreLibrary button');
   assert.equal(await tracks.count(), builtInCount, 'all built-in tracks belong in the common library');
@@ -264,6 +264,30 @@ test('live beats advance after 120 active seconds and exclude paused time', asyn
   await page.clock.fastForward(3000);
   await selected(page, 6);
   await playing(page);
+});
+
+test('an outdoor beat plays to the end of its round before the next one starts', async t => {
+  const page = await open(t, true);
+  await page.locator('#gardenScoreLoop').uncheck();
+  await start(page, titles.indexOf('Foxglove Horizon'));
+  assert.match(await page.locator('#gardenScoreStatus').textContent(), /\/ 2:23$/, 'three rounds of 48 seconds');
+  await page.clock.fastForward(142000);
+  await selected(page, titles.indexOf('Foxglove Horizon'));
+  await page.clock.fastForward(3000);
+  await selected(page, titles.indexOf('Velvet Undergrowth'));
+  await playing(page);
+});
+
+test('pausing an outdoor beat silences its wind and echoes', async t => {
+  const page = await open(t);
+  await start(page, titles.indexOf('Foxglove Horizon'));
+  await signal(page, true);
+  await page.locator('#gardenScorePlay').click();
+  await paused(page);
+  await signal(page, false);
+  await page.locator('#gardenScorePlay').click();
+  await playing(page);
+  await signal(page, true);
 });
 
 test('Repeat current restarts a live beat interval before auto-next resumes', async t => {
