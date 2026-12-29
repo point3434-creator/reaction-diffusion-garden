@@ -36,18 +36,27 @@ function browserOptions() {
   return options;
 }
 
-async function renderBeat(page, index, bars = BARS) {
-  const result = await page.evaluate(async ({ index, bars, sampleRate, seed }) => {
+// Eight bars, or the whole round of a longer piece, unless told how many.
+async function renderBeat(page, index, wanted) {
+  const result = await page.evaluate(async ({ index, wanted, least, sampleRate, seed }) => {
     seedRandom(seed);
-    const B = BEATS[index], start = 0.08, activeEnd = start + bars * 240 / B.bpm;
-    const ac = new OfflineAudioContext(2, Math.ceil((activeEnd + 2) * sampleRate), sampleRate);
+    const B = BEATS[index], bars = wanted || Math.max(least, B.bars || 4), stepTime = 60 / B.bpm / 4;
+    const start = 0.08, activeEnd = start + bars * 240 / B.bpm;
+    // The outdoor pieces ring on in their valley for longer than the room does.
+    const ac = new OfflineAudioContext(2, Math.ceil((activeEnd + (B.air ? 6 : 2)) * sampleRate), sampleRate);
     music.actx = ac; music.analyser = ac.createAnalyser();
     beats.built = false; beats.volume = 1; bx = {};
     // Use live initialization, but schedule a bounded sequence without wall-clock timers.
     const tick = beatTick; beatTick = function () {};
     startBeat(index); beatTick = tick;
-    for (let step = 0; step < bars * 16; step++) scheduleStep(step, start + step * 60 / B.bpm / 4);
+    // Queue notes a little ahead of the playhead, as the live scheduler does: with every note waiting
+    // from the start, a long piece takes several times as long to render.
+    let step = 0;
+    const queue = until => { for (; step < bars * 16 && start + step * stepTime < until; step++) scheduleStep(step, start + step * stepTime); };
+    queue(0.6);
+    for (let t = 0.25; t < activeEnd; t += 0.25) ac.suspend(t).then(() => { queue(ac.currentTime + 0.6); ac.resume(); });
     if (bx.crackle) bx.crackle.stop(activeEnd);
+    if (bx.loops) bx.loops.forEach(source => source.stop(activeEnd));
     const buffer = await ac.startRendering(), n = buffer.length;
     const floats = new Float32Array(n * 2);
     for (let channel = 0; channel < 2; channel++) {
@@ -56,8 +65,8 @@ async function renderBeat(page, index, bars = BARS) {
     }
     const bytes = new Uint8Array(floats.buffer); let binary = '';
     for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-    return { name: B.name, bpm: B.bpm, start, activeEnd, data: btoa(binary) };
-  }, { index, bars, sampleRate: SAMPLE_RATE, seed: SEED });
+    return { name: B.name, bpm: B.bpm, bars, start, activeEnd, data: btoa(binary) };
+  }, { index, wanted, least: BARS, sampleRate: SAMPLE_RATE, seed: SEED });
   const bytes = Buffer.from(result.data, 'base64');
   const samples = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
   const { data, ...metadata } = result;
@@ -149,7 +158,7 @@ async function main() {
   fs.writeFileSync(path.join(out, 'source-snapshot.js'), source);
   const browser = await chromium.launch(browserOptions());
   const report = { sourceFile, sourceSha256: crypto.createHash('sha256').update(source).digest('hex'),
-    browser: browser.version(), sampleRate: SAMPLE_RATE, seed: SEED, bars: BARS, beats: [] };
+    browser: browser.version(), sampleRate: SAMPLE_RATE, seed: SEED, beats: [] };
   const previews = [];
   try {
     const page = await openSynth(browser, source);

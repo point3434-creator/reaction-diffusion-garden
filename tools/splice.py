@@ -62,6 +62,7 @@ def splice(html):
     html = re.sub(r"(function clearPatch\(strength\) \{\s*)if \(!sim \|\| sim.kind !== 'garden'\) return;", r"\1if (!sim || (sim.kind !== 'garden' && sim.kind !== 'current')) return;", html)
     current = (SRC / 'current.js').read_text(encoding='utf-8')
     current = '\n'.join(line for line in current.splitlines() if not line.startswith("if (typeof module !== 'undefined') module.exports"))
+    blooms = (SRC / 'blooms.js').read_text(encoding='utf-8')
     update = (SRC / 'song-library.js').read_text(encoding='utf-8')
     update += '\n' + (SRC / 'garden-update.js').read_text(encoding='utf-8')
     update += '\n' + (SRC / 'panel-art.js').read_text(encoding='utf-8')
@@ -69,7 +70,7 @@ def splice(html):
     cgl = '\n'.join(line for line in cgl.splitlines() if not line.startswith("if (typeof module !== 'undefined') module.exports"))
     audio_budget = (SRC / 'audio-render-budget.js').read_text(encoding='utf-8')
     audio_budget = '\n'.join(line for line in audio_budget.splitlines() if not line.startswith("if (typeof module !== 'undefined') module.exports"))
-    block = '  // BEGIN GARDEN UPDATE\n' + audio_budget + '\n' + cgl + '\n' + current + '\n' + update + '\n  // END GARDEN UPDATE\n\n'
+    block = '  // BEGIN GARDEN UPDATE\n' + audio_budget + '\n' + cgl + '\n' + current + '\n' + blooms + '\n' + update + '\n  // END GARDEN UPDATE\n\n'
     marker = '  // ---- go ----'
     if html.count(marker) != 1:
         raise ValueError('Expected one application startup marker; refusing an ambiguous splice')

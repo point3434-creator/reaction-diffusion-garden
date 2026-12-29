@@ -4,7 +4,7 @@
 
 This is an audiovisual artwork, not only a simulation utility. The PC experience is the visual and sonic reference; a future Lightweight profile should adapt the artwork to mobile budgets, rather than constrain the PC version. Keep one shared project with separate quality settings. These profiles and the GPU simulation backend are future work, not features delivered by this UI patch.
 
-The aim is deliberate composition, motion, sound and restraint, not all effects at maximum. Preserve the original music and its dynamics. Future visual responses should distinguish percussion, bass, lead phrases and transitions instead of flashing every surface on every hit.
+The aim is deliberate composition, motion, sound and restraint, not all effects at maximum. Preserve the original music and its dynamics. Future visual responses should distinguish percussion, bass, lead phrases and transitions instead of flashing every surface on every hit. The outdoor live beats do so from their own score (`src/blooms.js`).
 
 ## This patch
 

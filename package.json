@@ -1,12 +1,12 @@
 {
   "name": "reaction-diffusion-garden",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "private": true,
   "description": "Three physics simulations and a slime mould in one dish: Turing patterns, excitable heart tissue, the Schrödinger equation and Physarum, painted, stirred, lit and driven by sound.",
   "scripts": {
     "splice": "python3 tools/splice.py",
     "check": "python3 tools/splice.py --check",
-    "test": "node tests/current.test.js && node --test --test-concurrency=1 tests/cgl.test.js tests/audio-render-budget.test.js tests/cgl-browser.test.js tests/quantum-glass.test.js && node --test tests/browser-regression.test.js && node tests/audio-regression.test.js && node --test tests/beat-transport.test.js && node --test tests/beat-mix.test.js && node --test tests/bundled-audio.test.js && node --test tests/jukebox.test.js && node --test tests/song-library.test.js && node --test tests/song-reel.test.js && node --test tests/material-shaders.test.js && node --test tests/neon-canopy.test.js && node tests/glass-ui.test.js",
+    "test": "node tests/current.test.js && node --test --test-concurrency=1 tests/cgl.test.js tests/audio-render-budget.test.js tests/cgl-browser.test.js tests/quantum-glass.test.js && node --test tests/browser-regression.test.js && node tests/audio-regression.test.js && node --test tests/beat-transport.test.js && node --test tests/beat-mix.test.js && node --test tests/outdoor-beats.test.js && node --test tests/bundled-audio.test.js && node --test tests/jukebox.test.js && node --test tests/song-library.test.js && node --test tests/song-reel.test.js && node --test tests/material-shaders.test.js && node --test tests/neon-canopy.test.js && node tests/glass-ui.test.js",
     "test:jukebox": "node --test tests/jukebox.test.js",
     "calibrate:heart": "node tools/calibrate-heart.js",
     "calibrate:quantum": "node tools/calibrate-quantum.js",
